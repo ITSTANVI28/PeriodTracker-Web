@@ -3,6 +3,9 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   User,
@@ -60,11 +63,90 @@ export function getFirebaseProjectId(): string {
   return firebaseConfig.projectId;
 }
 
-export async function signInAdminWithGoogle(): Promise<User> {
+export function getFirebaseAuthorizedDomainsUrl(): string {
+  return `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
+}
+
+export interface AuthErrorInfo {
+  code: string;
+  message: string;
+  isUnauthorizedDomain: boolean;
+  hostname: string;
+}
+
+export function formatFirebaseAuthError(err: any): AuthErrorInfo {
+  const code = String(err?.code || '');
+  const rawMsg = String(err?.message || 'Authentication failed.');
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  if (code === 'auth/unauthorized-domain' || rawMsg.includes('auth/unauthorized-domain')) {
+    return {
+      code: 'auth/unauthorized-domain',
+      isUnauthorizedDomain: true,
+      hostname,
+      message: `Domain "${hostname}" is not authorized in Firebase Console yet.`,
+    };
+  }
+  if (code === 'auth/popup-blocked') {
+    return {
+      code,
+      isUnauthorizedDomain: false,
+      hostname,
+      message: 'Login popup was blocked by your browser. Try "Mobile Redirect Sign-In" below.',
+    };
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return {
+      code,
+      isUnauthorizedDomain: false,
+      hostname,
+      message: 'Google Sign-In popup was closed before finishing.',
+    };
+  }
+  return {
+    code,
+    isUnauthorizedDomain: false,
+    hostname,
+    message: rawMsg,
+  };
+}
+
+export async function signInAdminWithGoogle(useRedirect: boolean = false): Promise<User | null> {
   const auth = getFirebaseAuth();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  const cred = await signInWithPopup(auth, provider);
+
+  if (useRedirect) {
+    await signInWithRedirect(auth, provider);
+    return null;
+  }
+
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    return cred.user;
+  } catch (err: any) {
+    if (
+      err?.code === 'auth/popup-blocked' ||
+      err?.code === 'auth/operation-not-supported-in-this-environment'
+    ) {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function checkAdminRedirectResult(): Promise<User | null> {
+  try {
+    const res = await getRedirectResult(getFirebaseAuth());
+    return res?.user || null;
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function signInAdminWithEmailPassword(email: string, password: string): Promise<User> {
+  const cred = await signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
   return cred.user;
 }
 
