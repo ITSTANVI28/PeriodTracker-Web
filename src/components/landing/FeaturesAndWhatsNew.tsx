@@ -1,11 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Download, Sparkles } from 'lucide-react';
-import { Lang } from '../../types';
+import { ApkRelease, Lang } from '../../types';
 import { APP_URLS, LANDING_COPY } from '../../data/landingContent';
 
 interface FeaturesAndWhatsNewProps {
   lang: Lang;
+  activeApk?: ApkRelease;
+  onApkClick?: () => void;
 }
 
 const TONE_STYLES = {
@@ -15,9 +17,14 @@ const TONE_STYLES = {
   violet: 'bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-300',
 };
 
-export const FeaturesAndWhatsNew: React.FC<FeaturesAndWhatsNewProps> = ({ lang }) => {
+export const FeaturesAndWhatsNew: React.FC<FeaturesAndWhatsNewProps> = ({
+  lang,
+  activeApk,
+  onApkClick,
+}) => {
   const whatsNew = LANDING_COPY[lang].whatsNew;
   const features = LANDING_COPY[lang].features;
+  const apkUrl = activeApk?.apkUrl || APP_URLS.directApk;
 
   const spotlightCards = features.items.slice(0, 4);
 
@@ -95,8 +102,9 @@ export const FeaturesAndWhatsNew: React.FC<FeaturesAndWhatsNewProps> = ({ lang }
 
             <div className="flex flex-wrap gap-3 shrink-0">
               <a
-                href={APP_URLS.directApk}
+                href={apkUrl}
                 download
+                onClick={onApkClick}
                 className="px-6 py-3.5 rounded-2xl bg-[#FFB1C5] text-[#65002E] font-extrabold text-xs sm:text-sm flex items-center gap-2 hover:opacity-95 m3-pressable"
               >
                 <Download className="w-4 h-4" />

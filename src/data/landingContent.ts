@@ -1,4 +1,4 @@
-import { Lang, ScreenPreviewId } from '../types';
+import { DevLogItem, Lang, RoadmapItem, ScreenPreviewId } from '../types';
 
 export const APP_URLS = {
   githubRepo: 'https://github.com/ITSTANVI28/PeriodTracker',
@@ -1421,7 +1421,7 @@ export const LANDING_COPY: Record<Lang, LandingCopy> = {
   },
 };
 
-export const DEVLOG_RELEASES = [
+export const DEVLOG_RELEASES: DevLogItem[] = [
   {
     id: 'v1.0.0-sync',
     version: 'v1.0.0',
@@ -1488,7 +1488,7 @@ export const DEVLOG_RELEASES = [
   },
 ];
 
-export const ROADMAP_ITEMS = [
+export const ROADMAP_ITEMS: RoadmapItem[] = [
   {
     title: 'Partner Sync via Offline QR',
     category: 'Privacy & Sharing',

@@ -1,15 +1,32 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Cpu, Download, QrCode, ShieldCheck, Star } from 'lucide-react';
-import { Lang } from '../../types';
+import { ApkRelease, Lang } from '../../types';
 import { APP_URLS, LANDING_COPY } from '../../data/landingContent';
 
 interface DownloadApkSectionProps {
   lang: Lang;
+  activeApk?: ApkRelease;
+  githubRepoUrl?: string;
+  onApkClick?: () => void;
 }
 
-export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) => {
+export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({
+  lang,
+  activeApk,
+  githubRepoUrl,
+  onApkClick,
+}) => {
   const copy = LANDING_COPY[lang].download;
   const [qrFailed, setQrFailed] = useState(false);
+
+  const apkUrl = activeApk?.apkUrl || APP_URLS.directApk;
+  const version = activeApk?.version || 'v1.0.0';
+  const sizeLabel = activeApk?.sizeLabel || '~8.4 MB';
+  const minSdk = activeApk?.minSdk || 'Android 7.0 (API 24)';
+  const targetSdk = activeApk?.targetSdk || 'Android 14 (API 34)';
+  const highlights = activeApk?.highlights?.length
+    ? activeApk.highlights
+    : ['Signed app-release.apk', 'R8 / ProGuard Optimized', 'Local SQLite + Optional Sync', minSdk];
 
   return (
     <section id="download" className="py-16 sm:py-24 bg-[#181214] text-[#EDE0E2] border-t border-white/10 relative overflow-hidden">
@@ -19,7 +36,6 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
-        {/* Heading */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="inline-block px-4 py-1.5 rounded-full bg-[#8F1F4C]/50 text-[#FFB1C5] border border-[#FFB1C5]/30 text-xs font-extrabold uppercase tracking-widest">
             {copy.badge}
@@ -30,9 +46,7 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
           <p className="text-xs sm:text-base text-white/75 leading-relaxed">{copy.subtitle}</p>
         </div>
 
-        {/* Main Download + QR Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
-          {/* Left: Official Signed APK Card */}
           <div className="lg:col-span-7 rounded-3xl bg-[#251D20] border border-[#FFB1C5]/25 p-6 sm:p-8 shadow-2xl flex flex-col justify-between space-y-6">
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -40,7 +54,7 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
                   {copy.officialTag}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#8F1F4C]/60 text-[#FFB1C5] font-mono text-xs font-bold">
-                  {copy.versionTag}
+                  {version} Production
                 </span>
               </div>
 
@@ -56,52 +70,52 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
                   <h3 className="text-xl sm:text-2xl font-extrabold font-display text-white">
                     {copy.releaseTitle}
                   </h3>
-                  <p className="text-xs sm:text-sm text-white/75 leading-relaxed">{copy.releaseSummary}</p>
+                  <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                    {activeApk?.notes || copy.releaseSummary}
+                  </p>
                 </div>
               </div>
 
-              {/* Technical Highlights inside Download Card */}
               <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FFB1C5]">
                   <Cpu className="w-4 h-4" />
                   <span>{copy.specsTitle}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="flex items-center gap-2 text-white/85">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Signed `app-release.apk`</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-white/85">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>R8 / ProGuard Optimized</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-white/85">
-                    <ShieldCheck className="w-4 h-4 text-[#97D3D0] shrink-0" />
-                    <span>Local SQLite + Optional Sync</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-white/85">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Min Android 7.0 (API 24)</span>
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {highlights.slice(0, 4).map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-2 text-white/85">
+                      {idx === 2 ? (
+                        <ShieldCheck className="w-4 h-4 text-[#97D3D0] shrink-0" />
+                      ) : (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      )}
+                      <span>{item}</span>
+                    </div>
+                  ))}
                 </div>
+                {activeApk?.sha256 && (
+                  <div className="pt-2 border-t border-white/10 text-[11px] font-mono text-white/60 break-all">
+                    SHA-256 / Signature: {activeApk.sha256}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Download CTA & GitHub Star */}
             <div className="space-y-4 pt-4 border-t border-white/10">
               <a
-                href={APP_URLS.directApk}
+                href={apkUrl}
                 download
+                onClick={onApkClick}
                 className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#FFB1C5] to-[#FF85A6] text-[#65002E] hover:opacity-95 font-extrabold text-sm sm:text-base shadow-xl flex items-center justify-center gap-2.5 m3-pressable"
               >
                 <Download className="w-5 h-5" />
-                <span>{copy.downloadBtn}</span>
+                <span>{`${copy.downloadBtn.split('(')[0].trim()} (${version} · ${sizeLabel})`}</span>
               </a>
 
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
                 <span className="text-xs font-semibold text-[#FFB1C5]">{copy.supportPrompt}</span>
                 <a
-                  href={APP_URLS.githubRepo}
+                  href={githubRepoUrl || APP_URLS.githubRepo}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold border border-white/15 m3-pressable"
@@ -113,7 +127,6 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
             </div>
           </div>
 
-          {/* Right: Scan QR Code Panel */}
           <div className="lg:col-span-5 rounded-3xl bg-[#251D20] border border-[#FFB1C5]/25 p-6 sm:p-8 shadow-2xl flex flex-col items-center justify-between text-center space-y-5">
             <div className="w-14 h-14 rounded-2xl bg-[#8F1F4C]/40 border border-[#FFB1C5]/30 flex items-center justify-center text-[#FFB1C5]">
               <QrCode className="w-7 h-7" />
@@ -128,7 +141,7 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
               {!qrFailed ? (
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(
-                    APP_URLS.directApk
+                    apkUrl
                   )}&color=181214&bgcolor=ffffff`}
                   alt="Scan QR Code to Download CycleSync APK"
                   className="w-40 h-40 sm:w-44 sm:h-44 object-contain rounded-xl"
@@ -146,7 +159,7 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
                   alt="CycleSync"
                   className="w-3.5 h-3.5 object-contain"
                 />
-                <span>CycleSync v1.0.0</span>
+                <span>CycleSync {version}</span>
               </div>
             </div>
 
@@ -159,7 +172,6 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
           </div>
         </div>
 
-        {/* 3-Step Sideload Install Guide */}
         <div className="rounded-3xl bg-[#251D20]/80 border border-white/10 p-6 sm:p-8 space-y-5">
           <h3 className="text-lg sm:text-xl font-extrabold font-display text-white text-center">
             {copy.installTitle}
@@ -182,26 +194,33 @@ export const DownloadApkSection: React.FC<DownloadApkSectionProps> = ({ lang }) 
           </div>
         </div>
 
-        {/* 4-Tile Compatibility Strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {copy.specCards.map((card, idx) => (
-            <div key={idx} className="p-5 rounded-2xl bg-white/5 border border-white/10 text-center">
-              <span className="text-[11px] text-[#FFB1C5] uppercase font-extrabold tracking-wider block mb-1">
-                {card.label}
-              </span>
-              <span
-                className={`text-base sm:text-lg font-bold font-mono ${
-                  card.accent === 'emerald'
-                    ? 'text-emerald-400'
-                    : card.accent === 'sky'
-                    ? 'text-[#97D3D0]'
-                    : 'text-white'
-                }`}
-              >
-                {card.value}
-              </span>
-            </div>
-          ))}
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <span className="text-[11px] text-[#FFB1C5] uppercase font-extrabold tracking-wider block mb-1">
+              {copy.specCards[0]?.label}
+            </span>
+            <span className="text-base sm:text-lg font-bold font-mono text-white">{version} Stable</span>
+          </div>
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <span className="text-[11px] text-[#FFB1C5] uppercase font-extrabold tracking-wider block mb-1">
+              {copy.specCards[1]?.label}
+            </span>
+            <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">{sizeLabel}</span>
+          </div>
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <span className="text-[11px] text-[#FFB1C5] uppercase font-extrabold tracking-wider block mb-1">
+              {copy.specCards[2]?.label}
+            </span>
+            <span className="text-base sm:text-lg font-bold font-mono text-emerald-400">{targetSdk}</span>
+          </div>
+          <div className="p-5 rounded-2xl bg-white/5 border border-white/10 text-center">
+            <span className="text-[11px] text-[#FFB1C5] uppercase font-extrabold tracking-wider block mb-1">
+              {copy.specCards[3]?.label}
+            </span>
+            <span className="text-base sm:text-lg font-bold font-mono text-[#97D3D0]">
+              {copy.specCards[3]?.value}
+            </span>
+          </div>
         </div>
       </div>
     </section>

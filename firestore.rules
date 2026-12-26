@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admin_roles/$(request.auth.uid)) ||
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email in ['pranavsp2810@gmail.com']
+        )
+      );
+    }
+
+    // Public website CMS overrides (read-only publicly, admin writable)
+    match /site_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Android APK Releases (published visible publicly, all managed by admin)
+    match /apk_releases/{releaseId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Android In-App Update Manifest (publicly readable by Android app, admin writable)
+    match /app_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Dev Log, Roadmap & FAQ collections
+    match /devlog_items/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /roadmap_items/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Feedback / Bug Tickets (public create with strict schema, admin read/update/delete)
+    match /feedback_tickets/{ticketId} {
+      allow create: if request.resource.data.keys().hasAll(['category', 'title', 'description', 'status', 'createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 4000;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Privacy-safe daily aggregate counters (no PII)
+    match /analytics_daily/{dateKey} {
+      allow read: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly([
+        'date', 'views', 'apkClicks', 'lang_en', 'lang_hi', 'lang_mr', 'updatedAt'
+      ]);
+      allow delete: if isAdmin();
+    }
+
+    // Admin Allowlist & Audit Trail
+    match /admin_roles/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /admin_audit_logs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

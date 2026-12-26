@@ -5,6 +5,10 @@ import { APP_URLS, LANDING_COPY } from '../../data/landingContent';
 
 interface TeaserDemosSectionProps {
   lang: Lang;
+  showCalculator?: boolean;
+  showPdfPreview?: boolean;
+  apkUrl?: string;
+  onApkClick?: () => void;
 }
 
 function parseLocalDate(dateStr: string): Date {
@@ -72,7 +76,13 @@ function computePrediction(lastPeriodStr: string, cycleDays: number, lang: Lang)
   };
 }
 
-export const TeaserDemosSection: React.FC<TeaserDemosSectionProps> = ({ lang }) => {
+export const TeaserDemosSection: React.FC<TeaserDemosSectionProps> = ({
+  lang,
+  showCalculator = true,
+  showPdfPreview = true,
+  apkUrl = APP_URLS.directApk,
+  onApkClick,
+}) => {
   const calcCopy = LANDING_COPY[lang].calculator;
   const pdfCopy = LANDING_COPY[lang].pdfPreview;
 
@@ -146,6 +156,7 @@ export const TeaserDemosSection: React.FC<TeaserDemosSectionProps> = ({ lang }) 
   return (
     <>
       {/* Interactive Cycle Predictor Teaser */}
+      {showCalculator && (
       <section id="calculator" className="py-16 sm:py-24 bg-[var(--m3-surface)] border-t border-[var(--m3-outline)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
@@ -245,8 +256,9 @@ export const TeaserDemosSection: React.FC<TeaserDemosSectionProps> = ({ lang }) 
               <div className="pt-2 border-t border-white/10 space-y-2.5">
                 <p className="text-xs text-white/70 text-center">{calcCopy.teaserPrompt}</p>
                 <a
-                  href={APP_URLS.directApk}
+                  href={apkUrl}
                   download
+                  onClick={onApkClick}
                   className="w-full py-3 rounded-2xl bg-[#FFB1C5] text-[#65002E] font-extrabold text-xs flex items-center justify-center gap-2 hover:opacity-95 m3-pressable"
                 >
                   <Download className="w-4 h-4" />
@@ -257,8 +269,10 @@ export const TeaserDemosSection: React.FC<TeaserDemosSectionProps> = ({ lang }) 
           </div>
         </div>
       </section>
+      )}
 
       {/* Doctor-Ready Sample PDF Preview */}
+      {showPdfPreview && (
       <section id="pdf-report" className="py-16 sm:py-24 bg-[var(--m3-surface-low)] border-t border-[var(--m3-outline)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
@@ -368,6 +382,7 @@ export const TeaserDemosSection: React.FC<TeaserDemosSectionProps> = ({ lang }) 
           </div>
         </div>
       </section>
+      )}
     </>
   );
 };

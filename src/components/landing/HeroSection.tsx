@@ -13,12 +13,15 @@ import {
   WifiOff,
   ChevronRight,
 } from 'lucide-react';
-import { Lang } from '../../types';
+import { ApkRelease, Lang, SiteOverrides } from '../../types';
 import { APP_URLS, LANDING_COPY } from '../../data/landingContent';
 
 interface HeroSectionProps {
   lang: Lang;
   onOpenPrivacy: () => void;
+  activeApk?: ApkRelease;
+  overrides?: SiteOverrides;
+  onApkClick?: () => void;
 }
 
 export const OfflineBadge: React.FC<{
@@ -64,8 +67,20 @@ export const OfflineBadge: React.FC<{
   );
 };
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ lang, onOpenPrivacy }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  lang,
+  onOpenPrivacy,
+  activeApk,
+  overrides,
+  onApkClick,
+}) => {
   const copy = LANDING_COPY[lang].hero;
+  const apkUrl = activeApk?.apkUrl || APP_URLS.directApk;
+  const githubUrl = overrides?.githubRepoUrl || APP_URLS.githubRepo;
+  const releasePill = overrides?.heroReleasePill?.[lang] || copy.releasePill;
+  const titleLine1 = overrides?.heroTitleLine1?.[lang] || copy.titleLine1;
+  const titleHighlight = overrides?.heroTitleHighlight?.[lang] || copy.titleHighlight;
+  const subtitle = overrides?.heroSubtitle?.[lang] || copy.subtitle;
 
   return (
     <section className="relative py-10 sm:py-16 lg:py-20 overflow-hidden">
@@ -92,7 +107,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ lang, onOpenPrivacy })
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] text-xs font-extrabold shadow-xs">
                 <Sparkles className="w-3.5 h-3.5" />
-                {copy.releasePill}
+                {releasePill}
               </span>
 
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--m3-surface-low)] border border-[var(--m3-outline)] text-xs font-bold text-[var(--m3-on-surface)]">
@@ -124,25 +139,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ lang, onOpenPrivacy })
 
             {/* Hero Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-extrabold font-display tracking-tight leading-[1.1] text-[var(--m3-on-surface)]">
-              {copy.titleLine1}{' '}
+              {titleLine1}{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#B83B68] via-[#D8608B] to-[#2D6A68] dark:from-[#FFB1C5] dark:via-[#FF85A6] dark:to-[#97D3D0]">
-                {copy.titleHighlight}
+                {titleHighlight}
               </span>
             </h1>
 
             <p className="text-sm sm:text-base lg:text-lg text-[var(--m3-on-surface-muted)] max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              {copy.subtitle}
+              {subtitle}
             </p>
 
             {/* Primary CTAs */}
             <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
               <a
-                href={APP_URLS.directApk}
+                href={apkUrl}
                 download
+                onClick={onApkClick}
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[var(--m3-primary)] text-[var(--m3-on-primary)] font-extrabold text-sm sm:text-base shadow-xl hover:opacity-95 transition-all flex items-center justify-center gap-2.5 m3-pressable"
               >
                 <Download className="w-5 h-5" />
-                <span>{copy.primaryCta}</span>
+                <span>
+                  {activeApk ? `${copy.primaryCta.split('(')[0].trim()} (${activeApk.version} · ${activeApk.sizeLabel})` : copy.primaryCta}
+                </span>
               </a>
 
               <a
@@ -155,7 +173,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ lang, onOpenPrivacy })
               </a>
 
               <a
-                href={APP_URLS.githubRepo}
+                href={githubUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full sm:w-auto px-5 py-4 rounded-2xl border border-[var(--m3-outline)] bg-[var(--m3-surface-low)] font-bold text-sm sm:text-base text-[var(--m3-on-surface)] hover:border-[var(--m3-primary)] transition-all flex items-center justify-center gap-2 m3-pressable"

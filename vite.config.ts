@@ -7,5 +7,17 @@ export default defineConfig({
   server: {
     port: 3000,
     host: '0.0.0.0'
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-motion': ['framer-motion'],
+          'vendor-firebase-core': ['firebase/app', 'firebase/firestore'],
+          'vendor-firebase-admin': ['firebase/auth', 'firebase/storage']
+        }
+      }
+    }
   }
 })

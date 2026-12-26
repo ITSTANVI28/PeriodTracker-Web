@@ -29,7 +29,8 @@ This web repository is focused on **mobile app branding, interactive feature pre
 - **Direct APK Download & QR Hub**: Signed `v1.0.0` `app-release.apk` (~8.4 MB, Android 7.0 – 14 / API 34) with mobile QR scanner and 3-step Android sideload install guide.
 - **Interactive App Teasers**: Live Cycle Predictor Calculator and downloadable Doctor-Ready Sample PDF preview (`jspdf`).
 - **Full Multilingual Support**: Instant `EN / हिन्दी / मराठी` switching across every section and the interactive tour modal.
-- **Dev Log, Roadmap & GitHub Feedback**: Transparent release history, upcoming Android roadmap, and pre-filled GitHub Issue / Feature Request submission form.
+- **Dev Log, Roadmap & GitHub Feedback**: Transparent release history, upcoming Android roadmap, and Feedback Inbox + GitHub Issue submission.
+- **Secure Admin Console (`#/admin`)**: Lazy-loaded Material 3 Admin Portal powered by Firebase Auth + Firestore Security Rules (`firestore.rules`) for managing APK releases, live EN/HI/MR website CMS, Android update manifest, download analytics, feedback triage, and audit logs.
 
 ---
 

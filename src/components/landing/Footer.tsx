@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
-import { Bug, ChevronUp, Download, Github, ShieldCheck, Smartphone, Sparkles, X, Zap } from 'lucide-react';
+import {
+  Bug,
+  ChevronUp,
+  Download,
+  Github,
+  Lock,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  X,
+  Zap,
+} from 'lucide-react';
 import { Lang } from '../../types';
 import { APP_URLS, LANDING_COPY } from '../../data/landingContent';
 
@@ -7,9 +18,21 @@ interface FooterProps {
   lang: Lang;
   onOpenPrivacy: () => void;
   onOpenGuide: () => void;
+  apkUrl?: string;
+  githubRepoUrl?: string;
+  onApkClick?: () => void;
+  onOpenAdmin?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ lang, onOpenPrivacy, onOpenGuide }) => {
+export const Footer: React.FC<FooterProps> = ({
+  lang,
+  onOpenPrivacy,
+  onOpenGuide,
+  apkUrl = APP_URLS.directApk,
+  githubRepoUrl = APP_URLS.githubRepo,
+  onApkClick,
+  onOpenAdmin,
+}) => {
   const [quickOpen, setQuickOpen] = useState(false);
   const footerCopy = LANDING_COPY[lang].footer;
   const quickCopy = LANDING_COPY[lang].quickMenu;
@@ -33,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenPrivacy, onOpenGuide
 
             <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-bold text-white/75">
               <a
-                href={APP_URLS.githubRepo}
+                href={githubRepoUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-white flex items-center gap-1.5"
@@ -41,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenPrivacy, onOpenGuide
                 <Github className="w-4 h-4" />
                 <span>{footerCopy.sourceCode}</span>
               </a>
-              <a href={APP_URLS.directApk} download className="hover:text-white flex items-center gap-1.5">
+              <a href={apkUrl} download onClick={onApkClick} className="hover:text-white flex items-center gap-1.5">
                 <Download className="w-4 h-4" />
                 <span>{footerCopy.directApk}</span>
               </a>
@@ -49,6 +72,15 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenPrivacy, onOpenGuide
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span>{footerCopy.privacy}</span>
               </button>
+              {onOpenAdmin && (
+                <button
+                  onClick={onOpenAdmin}
+                  className="hover:text-[#FFB1C5] flex items-center gap-1.5 text-white/55"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Admin</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -58,7 +90,6 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenPrivacy, onOpenGuide
         </div>
       </footer>
 
-      {/* Floating Quick Menu FAB */}
       <div className="fixed bottom-4 left-4 z-40">
         {quickOpen && (
           <div className="absolute bottom-full left-0 mb-3 w-64 rounded-3xl bg-[#251D20]/95 backdrop-blur-xl text-white border border-[#FFB1C5]/35 shadow-2xl p-3 space-y-1.5">
@@ -73,9 +104,12 @@ export const Footer: React.FC<FooterProps> = ({ lang, onOpenPrivacy, onOpenGuide
             </div>
 
             <a
-              href={APP_URLS.directApk}
+              href={apkUrl}
               download
-              onClick={() => setQuickOpen(false)}
+              onClick={() => {
+                onApkClick?.();
+                setQuickOpen(false);
+              }}
               className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-white/5 hover:bg-[#B83B68]/30 text-xs transition-colors"
             >
               <Download className="w-4 h-4 text-[#FFB1C5]" />

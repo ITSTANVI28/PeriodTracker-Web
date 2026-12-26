@@ -9,6 +9,9 @@ interface NavbarProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onOpenGuide: () => void;
+  apkUrl?: string;
+  apkVersion?: string;
+  onApkClick?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -17,6 +20,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   theme,
   onToggleTheme,
   onOpenGuide,
+  apkUrl = APP_URLS.directApk,
+  apkVersion = 'v1.0.0',
+  onApkClick,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const copy = LANDING_COPY[lang].nav;
@@ -112,12 +118,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Primary APK CTA */}
           <a
-            href={APP_URLS.directApk}
+            href={apkUrl}
             download
+            onClick={onApkClick}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--m3-primary)] text-[var(--m3-on-primary)] text-xs sm:text-sm font-extrabold shadow-md hover:opacity-95 transition-all m3-pressable whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
-            <span>{copy.downloadCta}</span>
+            <span>{copy.downloadCta} ({apkVersion})</span>
           </a>
         </div>
 
@@ -208,13 +215,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Direct Download APK Button */}
           <a
-            href={APP_URLS.directApk}
+            href={apkUrl}
             download
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => {
+              onApkClick?.();
+              setMobileMenuOpen(false);
+            }}
             className="w-full py-3.5 rounded-2xl bg-[var(--m3-primary)] text-[var(--m3-on-primary)] text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg m3-pressable"
           >
             <Download className="w-4 h-4" />
-            <span>{copy.downloadCta}</span>
+            <span>{copy.downloadCta} ({apkVersion})</span>
           </a>
         </div>
       )}

@@ -6,6 +6,8 @@ import { APP_URLS, LANDING_COPY } from '../../data/landingContent';
 
 interface AppScreensShowcaseProps {
   lang: Lang;
+  apkUrl?: string;
+  onApkClick?: () => void;
 }
 
 const SCREEN_ORDER: Array<{ id: ScreenPreviewId; icon: string }> = [
@@ -16,7 +18,11 @@ const SCREEN_ORDER: Array<{ id: ScreenPreviewId; icon: string }> = [
   { id: 'sync', icon: 'cloud_done' },
 ];
 
-export const AppScreensShowcase: React.FC<AppScreensShowcaseProps> = ({ lang }) => {
+export const AppScreensShowcase: React.FC<AppScreensShowcaseProps> = ({
+  lang,
+  apkUrl = APP_URLS.directApk,
+  onApkClick,
+}) => {
   const [activeScreen, setActiveScreen] = useState<ScreenPreviewId>('home');
   const copy = LANDING_COPY[lang].screensSection;
   const activeTabInfo = copy.tabs[activeScreen];
@@ -101,8 +107,9 @@ export const AppScreensShowcase: React.FC<AppScreensShowcaseProps> = ({ lang }) 
 
             <div className="pt-2">
               <a
-                href={APP_URLS.directApk}
+                href={apkUrl}
                 download
+                onClick={onApkClick}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[var(--m3-primary)] text-[var(--m3-on-primary)] text-xs sm:text-sm font-extrabold shadow-md hover:opacity-95 m3-pressable"
               >
                 <Download className="w-4 h-4" />
