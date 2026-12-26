@@ -1,6 +1,6 @@
 {
   "name": "CycleSync",
-  "description": "Official marketing landing page for the CycleSync Android app by Tanvi Yadav (Full-Stack Developer), featuring app previews, dev log timeline, and APK download links.",
+  "description": "Official branding, interactive mobile screen showcase, and Android APK download website for the CycleSync Android app by Tanvi Yadav (Full-Stack Developer).",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

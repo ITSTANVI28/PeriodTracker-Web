@@ -1,23 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  ChevronRight, 
-  ChevronLeft, 
-  ShieldCheck, 
-  Calendar, 
-  Stethoscope, 
-  FileText, 
-  Sparkles, 
-  CheckCircle2, 
+import {
+  X,
+  ChevronRight,
+  ChevronLeft,
+  ShieldCheck,
+  Smartphone,
+  Stethoscope,
+  Download,
+  Sparkles,
+  CheckCircle2,
   Heart,
-  ArrowRight
+  ArrowRight,
 } from 'lucide-react';
+import { Lang } from '../types';
 
 interface GuideModalProps {
   isOpen: boolean;
   onClose: () => void;
-  selectedLang: 'en' | 'hi' | 'mr';
-  onLanguageChange: (lang: 'en' | 'hi' | 'mr') => void;
+  selectedLang: Lang;
+  onLanguageChange: (lang: Lang) => void;
 }
 
 export const GuideModal: React.FC<GuideModalProps> = ({
@@ -29,7 +30,6 @@ export const GuideModal: React.FC<GuideModalProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [dontShowAgain, setDontShowAgain] = useState(false);
 
-  // Sync dontShowAgain state from localStorage
   useEffect(() => {
     const savedPref = localStorage.getItem('cyclesync_guide_dont_show');
     if (savedPref === 'true') {
@@ -37,13 +37,12 @@ export const GuideModal: React.FC<GuideModalProps> = ({
     }
   }, []);
 
-  // Keyboard accessibility
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
       if (e.key === 'Escape') handleClose();
-      if (e.key === 'ArrowRight' && currentStep < 3) setCurrentStep(prev => prev + 1);
-      if (e.key === 'ArrowLeft' && currentStep > 0) setCurrentStep(prev => prev - 1);
+      if (e.key === 'ArrowRight' && currentStep < 3) setCurrentStep((prev) => prev + 1);
+      if (e.key === 'ArrowLeft' && currentStep > 0) setCurrentStep((prev) => prev - 1);
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -71,349 +70,328 @@ export const GuideModal: React.FC<GuideModalProps> = ({
     }, 150);
   };
 
-  // Translations for the 4-step Tour
   const content = {
     en: {
-      modalBadge: "✨ Welcome & Interactive Guide",
+      modalBadge: 'Welcome to CycleSync Android',
       stepIndicator: `Step ${currentStep + 1} of 4`,
-      skipTour: "Skip Guide",
-      dontShowText: "Don't show automatically on page refresh",
-      nextBtn: "Next Step",
-      prevBtn: "Previous",
-      finishBtn: "Start Exploring CycleSync 🌸",
-      tryFeature: "Jump to Feature →",
+      dontShowText: "Don't show automatically on page load",
+      nextBtn: 'Next Step',
+      prevBtn: 'Previous',
+      finishBtn: 'Explore CycleSync',
       steps: [
         {
-          id: "privacy",
-          badge: "🛡️ 100% Privacy by Principle",
-          title: "Welcome to CycleSync",
-          subtitle: "Your reproductive health data stays strictly on your device.",
-          description: "Unlike commercial trackers that sell intimate health data to ad brokers, CycleSync operates 100% offline using your device's local database. No cloud accounts, zero telemetry, and zero mandatory signups.",
+          badge: 'Local-First Privacy',
+          title: 'Private by Architecture',
+          subtitle: 'Your reproductive health data stays on your Android device.',
+          description:
+            'CycleSync stores period history, symptoms, and notes inside your phone’s local Room/SQLite database. Optional Google Cloud backup activates only if you sign in.',
           highlights: [
-            "100% Offline Local SQLite/Room DB",
-            "Zero Cloud Sync & No Data Harvesting",
-            "4-Digit PIN & Biometric App Lock"
+            'Local Room / SQLite database on Android',
+            'Zero advertisements & zero tracking SDKs',
+            '4-digit PIN & Fingerprint Biometric lock',
           ],
-          actionText: "Check Privacy Comparison",
-          targetSection: "privacy-table",
+          actionText: 'Compare Privacy Standards',
+          targetSection: 'privacy',
           icon: ShieldCheck,
-          accentColor: "from-emerald-500 to-teal-600"
+          accentColor: 'from-[#2D6A68] to-teal-700',
         },
         {
-          id: "calculator",
-          badge: "🩸 Cycle & Ovulation Forecasting",
-          title: "Smart Period Predictor",
-          subtitle: "Calculate upcoming cycle dates and fertile windows in seconds.",
-          description: "Use our interactive mathematical algorithm to calculate your exact expected period start, fertile conception window, and peak ovulation day based on your historical cycle length.",
+          badge: 'Material 3 Android Screens',
+          title: 'Preview the Mobile App',
+          subtitle: 'Inspect 5 interactive Android app screens right here.',
+          description:
+            'Explore the 360° Cycle Ring, Hormone Wave chart, interactive Calendar Bottom Sheet, Wellness Photo guide, and 4-4-6 cramp-relief breathing orb.',
           highlights: [
-            "Live Interactive Cycle Calculator",
-            "Radial Countdown & Cycle Visualizer",
-            "12+ Daily Symptom & Mood Logs"
+            'Interactive 5-screen Android preview bezel',
+            'Live Cycle Predictor & Sample PDF teaser',
+            'Full EN / हिन्दी / मराठी UI support',
           ],
-          actionText: "Try Live Calculator",
-          targetSection: "calculator",
-          icon: Calendar,
-          accentColor: "from-[#B95679] to-[#D87093]"
+          actionText: 'Open App Screens Preview',
+          targetSection: 'screens',
+          icon: Smartphone,
+          accentColor: 'from-[#B83B68] to-[#D8608B]',
         },
         {
-          id: "pcod",
-          badge: "🩺 Clinical Self-Screening",
-          title: "PCOD / PCOS Risk Assessment",
-          subtitle: "10-question evidence-backed risk profiling quiz.",
-          description: "Evaluate menstrual regularity, acne, hirsutism, and metabolic trends with our weighted clinical questionnaire to receive an immediate Low, Moderate, or High risk profile with personalized lifestyle guidance.",
+          badge: 'Clinical Clarity & Smart Alerts',
+          title: 'PCOD Screener & Alarms',
+          subtitle: 'Evidence-backed screening + reboot-proof cycle reminders.',
+          description:
+            'Evaluate PCOD risk indicators, log 12+ daily symptoms, export doctor-ready PDF health reports, and rely on persistent reminders that survive phone reboots.',
           highlights: [
-            "10-Question Weighted Scoring Algorithm",
-            "Low, Moderate, & High Risk Classification",
-            "Nutrition & Exercise Recommendations"
+            'PCOD / PCOS clinical risk assessment',
+            '5 built-in smart alarms + custom alerts',
+            'Doctor-ready printable PDF summary',
           ],
-          actionText: "Take PCOD Assessment",
-          targetSection: "features",
+          actionText: 'Explore All Features',
+          targetSection: 'features',
           icon: Stethoscope,
-          accentColor: "from-purple-600 to-indigo-600"
+          accentColor: 'from-purple-600 to-indigo-600',
         },
         {
-          id: "download",
-          badge: "📄 PDF Export & Mobile APK",
-          title: "Clinical Reports & Android App",
-          subtitle: "Export doctor-ready summaries or install the official Android APK.",
-          description: "Generate beautiful, clinical-ready PDF summaries to share with your gynecologist during checkups. Plus, download our direct, lightweight (~8.4 MB) signed Android APK v1.0 optimized for Android 14.",
+          badge: 'Signed Release v1.0.0',
+          title: 'Download Android APK',
+          subtitle: 'Install CycleSync directly on Android 7.0 – 14 (~8.4 MB).',
+          description:
+            'Download the signed app-release.apk directly or scan the QR code with your phone camera, then follow the 3-step install guide.',
           highlights: [
-            "Doctor-Ready PDF Health Summary",
-            "Signed Android APK v1.0 (Android 14 Ready)",
-            "Lead Creator: Tanvi Yadav (Full-Stack Developer)"
+            'Lightweight ~8.4 MB signed production APK',
+            'QR code scan for instant phone download',
+            'Created by Tanvi Yadav (Full-Stack Developer)',
           ],
-          actionText: "Download Android APK",
-          targetSection: "download-apk",
-          icon: FileText,
-          accentColor: "from-rose-500 to-pink-600"
-        }
-      ]
+          actionText: 'Go to Download Hub',
+          targetSection: 'download',
+          icon: Download,
+          accentColor: 'from-[#B83B68] to-[#8F1F4C]',
+        },
+      ],
     },
     hi: {
-      modalBadge: "✨ स्वागत एवं इंटरेक्टिव ऐप गाइड",
+      modalBadge: 'CycleSync Android में स्वागत है',
       stepIndicator: `चरण ${currentStep + 1} / 4`,
-      skipTour: "गाइड छोड़ें",
-      dontShowText: "पेज रीफ्रेश पर यह गाइड दोबारा न दिखाएं",
-      nextBtn: "अगला चरण",
-      prevBtn: "पिछला",
-      finishBtn: "CycleSync का उपयोग शुरू करें 🌸",
-      tryFeature: "इस फीचर पर जाएं →",
+      dontShowText: 'पेज लोड होने पर दोबारा न दिखाएं',
+      nextBtn: 'अगला चरण',
+      prevBtn: 'पिछला',
+      finishBtn: 'CycleSync देखें',
       steps: [
         {
-          id: "privacy",
-          badge: "🛡️ १००% गोपनीयता की गारंटी",
-          title: "CycleSync में आपका स्वागत है",
-          subtitle: "आपका स्वास्थ्य डेटा सिर्फ आपके फोन में १००% सुरक्षित रहता है।",
-          description: "अन्य ऐप्स के विपरीत, CycleSync पूरी तरह से ऑफलाइन काम करता है। कोई क्लाउड सर्वर नहीं, कोई डेटा ट्रैकिंग नहीं और न ही किसी खाते की आवश्यकता है।",
+          badge: 'लोकल-फर्स्ट गोपनीयता',
+          title: 'गोपनीयता-प्रथम डिज़ाइन',
+          subtitle: 'आपका स्वास्थ्य डेटा आपके Android फोन पर सुरक्षित रहता है।',
+          description:
+            'CycleSync आपकी सभी जानकारियां फोन के लोकल Room/SQLite डेटाबेस में रखता है। गूगल क्लाउड बैकअप केवल आपकी अनुमति से चलता है।',
           highlights: [
-            "१००% ऑफलाइन लोकल SQLite स्टोरेज",
-            "शून्य क्लाउड अपलोड एवं विज्ञापन मुक्त",
-            "पिन (PIN) एवं बायोमेट्रिक लॉक"
+            'Android पर लोकल Room / SQLite स्टोरेज',
+            'शून्य विज्ञापन व कोई डेटा ट्रैकिंग नहीं',
+            '4-अंकीय PIN व फिंगरप्रिंट लॉक',
           ],
-          actionText: "प्रायवेसी तुलना देखें",
-          targetSection: "privacy-table",
+          actionText: 'प्रायवेसी तुलना देखें',
+          targetSection: 'privacy',
           icon: ShieldCheck,
-          accentColor: "from-emerald-500 to-teal-600"
+          accentColor: 'from-[#2D6A68] to-teal-700',
         },
         {
-          id: "calculator",
-          badge: "🩸 पीरियड्स एवं ओव्यूलेशन अनुमान",
-          title: "स्मार्ट साइकिल कैलकुलेटर",
-          subtitle: "अगले पीरियड्स और गर्भधारण के दिनों का सटीक अनुमान लगाएं।",
-          description: "अपने पिछले चक्र की अवधि दर्ज करके आने वाले पीरियड्स, ओव्यूलेशन डे और फर्टाइल विंडो की तुरंत गणना करें।",
+          badge: 'Material 3 Android स्क्रीन्स',
+          title: 'मोबाइल ऐप प्रीव्यू देखें',
+          subtitle: 'इंस्टॉल करने से पहले 5 इंटरैक्टिव Android स्क्रीन्स देखें।',
+          description:
+            '360° साइकिल रिंग, हार्मोन वेव चार्ट, कैलेंडर बॉटम शीट, वेलनेस गाइड और 4-4-6 श्वास व्यायाम प्रीव्यू करें।',
           highlights: [
-            "लाइव साइकिल प्रेडिक्टर टूल",
-            "रियल-टाइम काउंटडाउन विजुअलाइज़र",
-            "१२+ लक्षण व मूड ट्रैकिंग"
+            '5 इंटरैक्टिव Android स्क्रीन प्रीव्यू',
+            'लाइव साइकिल प्रेडिक्टर व सैंपल PDF',
+            'EN / हिन्दी / मराठी सपोर्ट',
           ],
-          actionText: "कैलकुलेटर आज़माएं",
-          targetSection: "calculator",
-          icon: Calendar,
-          accentColor: "from-[#B95679] to-[#D87093]"
+          actionText: 'ऐप स्क्रीन प्रीव्यू देखें',
+          targetSection: 'screens',
+          icon: Smartphone,
+          accentColor: 'from-[#B83B68] to-[#D8608B]',
         },
         {
-          id: "pcod",
-          badge: "🩺 क्लिनिकल स्वास्थ्य जांच",
-          title: "PCOD / PCOS जोखिम मूल्यांकन",
-          subtitle: "१० प्रश्नों की चिकित्सीय स्क्रीनिंग टेस्ट।",
-          description: "पीरियड्स की अनियमितता, मुंहासे और अन्य लक्षणों के आधार पर अपने PCOD जोखिम (कम, मध्यम, अधिक) की तुरंत जांच करें।",
+          badge: 'क्लिनिकल जांच व स्मार्ट अलार्म',
+          title: 'PCOD जांच व रिमाइंडर',
+          subtitle: 'PCOD जोखिम मूल्यांकन और रीबूट-प्रूफ साइकिल अलार्म।',
+          description:
+            'PCOD जोखिम जांचें, 12+ दैनिक लक्षण दर्ज करें, डॉक्टर-रेडी PDF रिपोर्ट निकालें और फोन रीस्टार्ट के बाद भी चलने वाले अलार्म पाएं।',
           highlights: [
-            "१० प्रश्नों की वैज्ञानिक स्कोरिंग",
-            "जोखिम स्तर का तुरंत परिणाम",
-            "आहार एवं जीवनशैली मार्गदर्शन"
+            'PCOD / PCOS क्लिनिकल जोखिम जांच',
+            '5 स्मार्ट अलार्म व कस्टम रिमाइंडर्स',
+            'डॉक्टर के लिए प्रिंटेबल PDF रिपोर्ट',
           ],
-          actionText: "PCOD टेस्ट शुरू करें",
-          targetSection: "features",
+          actionText: 'सभी विशेषताएं देखें',
+          targetSection: 'features',
           icon: Stethoscope,
-          accentColor: "from-purple-600 to-indigo-600"
+          accentColor: 'from-purple-600 to-indigo-600',
         },
         {
-          id: "download",
-          badge: "📄 पीडीएफ रिपोर्ट व एंड्रॉइड ऐप",
-          title: "डॉक्टर पीडीएफ रिपोर्ट एवं एपीके",
-          subtitle: "डॉक्टर के लिए क्लिनिकल पीडीएफ बनाएं या एंड्रॉइड ऐप डाउनलोड करें।",
-          description: "स्त्रीरोग विशेषज्ञ को दिखाने के लिए अपने चक्र की विस्तृत पीडीएफ रिपोर्ट डाउनलोड करें या सीधे ~8.4 MB का आधिकारिक Android APK v1.0 इंस्टॉल करें।",
+          badge: 'साइन किया रिलीज़ v1.0.0',
+          title: 'Android APK डाउनलोड करें',
+          subtitle: 'Android 7.0 – 14 के लिए हल्का ~8.4 MB APK इंस्टॉल करें।',
+          description:
+            'सीधे app-release.apk डाउनलोड करें या अपने मोबाइल कैमरे से QR कोड स्कैन करके 3 आसान चरणों में इंस्टॉल करें।',
           highlights: [
-            "डॉक्टर के लिए प्रिंटेबल पीडीएफ समरी",
-            "आधिकारिक Android APK (v1.0.0)",
-            "निर्माता: तन्वी यादव (फुल-स्टॅक डेवलपर)"
+            'हल्का ~8.4 MB साइन किया APK',
+            'त्वरित मोबाइल डाउनलोड हेतु QR कोड',
+            'निर्माता: तन्वी यादव (फुल-स्टैक डेवलपर)',
           ],
-          actionText: "APK डाउनलोड करें",
-          targetSection: "download-apk",
-          icon: FileText,
-          accentColor: "from-rose-500 to-pink-600"
-        }
-      ]
+          actionText: 'डाउनलोड सेक्शन पर जाएं',
+          targetSection: 'download',
+          icon: Download,
+          accentColor: 'from-[#B83B68] to-[#8F1F4C]',
+        },
+      ],
     },
     mr: {
-      modalBadge: "✨ स्वागत व ॲप मार्गदर्शक गाईड",
+      modalBadge: 'CycleSync Android मध्ये स्वागत आहे',
       stepIndicator: `टप्पा ${currentStep + 1} / ४`,
-      skipTour: "गाईड बंद करा",
-      dontShowText: "पेज रिफ्रेश केल्यावर पुन्हा आपोआप दाखवू नका",
-      nextBtn: "पुढील टप्पा",
-      prevBtn: "मागील",
-      finishBtn: "CycleSync वापरायला सुरुवात करा 🌸",
-      tryFeature: "या फीचरवर जा →",
+      dontShowText: 'पेज रीफ्रेश झाल्यावर पुन्हा दाखवू नका',
+      nextBtn: 'पुढील टप्पा',
+      prevBtn: 'मागील',
+      finishBtn: 'CycleSync पहा',
       steps: [
         {
-          id: "privacy",
-          badge: "🛡️ १००% खाजगी व सुरक्षित",
-          title: "CycleSync मध्ये आपले स्वागत आहे",
-          subtitle: "तुमचा आरोग्य डेटा फक्त आणि फक्त तुमच्या फोनमध्ये सुरक्षित राहतो.",
-          description: "इतर व्यावसायिक ॲप्ससारखा डेटा विकण्याऐवजी, CycleSync पूर्णपणे १००% ऑफलाइन काम करते. नो क्लाऊड सर्व्हर्स, नो ॲड्स आणि नो डेटा ट्रॅकिंग!",
+          badge: 'लोकल-फर्स्ट गोपनीयता',
+          title: 'गोपनीयतेसाठी बनवलेले अ‍ॅप',
+          subtitle: 'तुमचा आरोग्य डेटा फक्त तुमच्या Android फोनमध्ये सुरक्षित राहतो.',
+          description:
+            'CycleSync सर्व नोंदी फोनमधील लोकल Room/SQLite डेटाबेसमध्ये ठेवते. गुगल क्लाऊड बॅकअप केवळ तुम्ही साइन-इन केल्यास वापरला जातो.',
           highlights: [
-            "१००% ऑफलाइन स्थानिक SQLite स्टोरेज",
-            "कोणतीही जाहिरात किंवा क्लाऊड ट्रॅकिंग नाही",
-            "४-अंकी PIN व बायोमेट्रिक फिंगरप्रिंट लॉक"
+            'Android वर लोकल Room / SQLite स्टोरेज',
+            'शून्य जाहिराती आणि कोणतेही ट्रॅकिंग नाही',
+            '४-अंकी PIN आणि फिंगरप्रिंट लॉक',
           ],
-          actionText: "प्रायव्हसी तक्ता पहा",
-          targetSection: "privacy-table",
+          actionText: 'प्रायव्हसी तुलना पहा',
+          targetSection: 'privacy',
           icon: ShieldCheck,
-          accentColor: "from-emerald-500 to-teal-600"
+          accentColor: 'from-[#2D6A68] to-teal-700',
         },
         {
-          id: "calculator",
-          badge: "🩸 मासिक पाळी व ओव्ह्युलेशन अंदाज",
-          title: "स्मार्ट सायकल कॅल्क्युलेटर",
-          subtitle: "पुढील पाळीची तारीख व सुपीकता काळ काही सेकंदात जाणा.",
-          description: "तुमच्या सायकल कालावधीनुसार पुढील मासिक पाळीची तारीख, ओव्ह्युलेशन दिवस आणि फर्टाईल विंडोचा अचूक अंदाज लावा.",
+          badge: 'Material 3 Android स्क्रीन्स',
+          title: 'मोबाइल अ‍ॅप प्रीव्ह्यू पहा',
+          subtitle: 'इन्स्टॉल करण्यापूर्वी ५ इंटरॲक्टिव्ह अ‍ॅप स्क्रीन्स येथे पहा.',
+          description:
+            '३६०° सायकल रिंग, हार्मोन वेव्ह चार्ट, कॅलेंडर बॉटम शीट, वेलनेस मार्गदर्शक आणि ४-४-६ श्वसन व्यायाम प्रीव्ह्यू तपासा.',
           highlights: [
-            "थेट इंटरॅक्टिव्ह सायकल प्रेडिक्टर",
-            "लाईव्ह काऊंटडाऊन व्हिज्युअलायझर",
-            "१२+ लक्षणे व मूडची दैनिक नोंद"
+            '५ इंटरॲक्टिव्ह Android स्क्रीन प्रीव्ह्यू',
+            'लाईव्ह सायकल प्रेडिक्टर व नमुना PDF',
+            'EN / हिन्दी / मराठी भाषा सहाय्य',
           ],
-          actionText: "कॅल्क्युलेटर वापरून पहा",
-          targetSection: "calculator",
-          icon: Calendar,
-          accentColor: "from-[#B95679] to-[#D87093]"
+          actionText: 'अ‍ॅप स्क्रीन्स पहा',
+          targetSection: 'screens',
+          icon: Smartphone,
+          accentColor: 'from-[#B83B68] to-[#D8608B]',
         },
         {
-          id: "pcod",
-          badge: "🩺 वैद्यकीय स्वयं-मूल्यमापन",
-          title: "PCOD / PCOS जोखीम चाचणी",
-          subtitle: "१० प्रश्नांची वैद्यकीय स्क्रीनिंग प्रश्नावली.",
-          description: "पाळीची अनियमितता, पिंपल्स, केस गळणे यांसारख्या लक्षणांवरून तुमचा PCOD धोका (कमी, मध्यम किंवा जास्त) तपासा आणि आरोग्यविषयक सल्ला मिळवा.",
+          badge: 'वैद्यकीय तपासणी व अलार्म',
+          title: 'PCOD तपासणी व रिमाइंडर्स',
+          subtitle: 'PCOD जोखीम चाचणी आणि रीबूट-प्रूफ स्मार्ट अलार्म.',
+          description:
+            'PCOD धोका तपासा, १२+ लक्षणे नोंदवा, डॉक्टरांसाठी PDF अहवाल तयार करा आणि फोन रीस्टार्ट झाल्यावरही सुरू राहणारे अलार्म मिळवा.',
           highlights: [
-            "१०-प्रश्नांचे क्लिनिकल स्कोरिंग",
-            "कमी, मध्यम, जास्त जोखीम वर्गीकरण",
-            "योग्य आहार व योगासने मार्गदर्शन"
+            'PCOD / PCOS जोखीम मूल्यांकन',
+            '५ अंगभूत स्मार्ट अलार्म व कस्टम अलर्ट्स',
+            'डॉक्टरांसाठी प्रिंटेबल PDF अहवाल',
           ],
-          actionText: "PCOD चाचणी सुरू करा",
-          targetSection: "features",
+          actionText: 'सर्व वैशिष्ट्ये पहा',
+          targetSection: 'features',
           icon: Stethoscope,
-          accentColor: "from-purple-600 to-indigo-600"
+          accentColor: 'from-purple-600 to-indigo-600',
         },
         {
-          id: "download",
-          badge: "📄 डॉक्टरांसाठी PDF व Android ॲप",
-          title: "क्लिनिकल रिपोर्ट व Android APK",
-          subtitle: "डॉक्टरांसाठी PDF रिपोर्ट डाउनलोड करा किंवा ॲप इन्स्टॉल करा.",
-          description: "स्त्रीरोग तज्ञांच्या भेटीसाठी संपूर्ण सायकल इतिहास असलेली प्रिंटेबल PDF डाऊनलोड करा किंवा थेट ~8.4 MB चा सुरक्षित Android APK v1.0 इन्स्टॉल करा.",
+          badge: 'साइन केलेला रिलीझ v1.0.0',
+          title: 'Android APK डाउनलोड करा',
+          subtitle: 'Android 7.0 – 14 साठी हलका ~8.4 MB APK इन्स्टॉल करा.',
+          description:
+            'थेट app-release.apk डाउनलोड करा किंवा मोबाइल कॅमेऱ्याने QR कोड स्कॅन करून ३ सोप्या टप्प्यांत इन्स्टॉल करा.',
           highlights: [
-            "डॉक्टरांसाठी रेडीमेड PDF मेडिकल सारांश",
-            "अधिकृत Android APK v1.0.0 डाऊनलोड",
-            "निर्माती: तन्वी यादव (फुल-स्टॅक डेव्हलपर)"
+            'हलका ~8.4 MB साइन केलेला APK',
+            'झटपट फोन डाउनलोडसाठी QR कोड',
+            'निर्माती: तन्वी यादव (फुल-स्टॅक डेव्हलपर)',
           ],
-          actionText: "APK डाऊनलोड करा",
-          targetSection: "download-apk",
-          icon: FileText,
-          accentColor: "from-rose-500 to-pink-600"
-        }
-      ]
-    }
+          actionText: 'डाउनलोड विभागावर जा',
+          targetSection: 'download',
+          icon: Download,
+          accentColor: 'from-[#B83B68] to-[#8F1F4C]',
+        },
+      ],
+    },
   }[selectedLang];
 
   const activeStepData = content.steps[currentStep];
   const StepIcon = activeStepData.icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#B95679]/30 overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+      <div
+        className="relative w-full max-w-2xl bg-[var(--m3-surface-low)] text-[var(--m3-on-surface)] rounded-3xl shadow-2xl border border-[var(--m3-outline)] overflow-hidden flex flex-col max-h-[92vh]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="guide-title"
       >
-        {/* Top Gradient Ribbon & Progress Bar */}
-        <div className="h-1.5 w-full bg-gray-100 relative">
-          <div 
-            className="h-full bg-gradient-to-r from-[#B95679] to-[#E8B6CB] transition-all duration-300 ease-out"
+        <div className="h-1.5 w-full bg-[var(--m3-surface-container)]">
+          <div
+            className="h-full bg-gradient-to-r from-[#B83B68] to-[#2D6A68] transition-all duration-300"
             style={{ width: `${((currentStep + 1) / 4) * 100}%` }}
           />
         </div>
 
-        {/* Header Bar */}
-        <div className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between border-b border-gray-100">
-          {/* Left: Language Selector & Tour Badge */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <span className="px-3 py-1 rounded-full bg-[#B95679]/10 text-[#B95679] border border-[#B95679]/20 text-xs font-bold font-display flex items-center gap-1.5">
+        <div className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between border-b border-[var(--m3-outline)]">
+          <div className="flex items-center gap-2.5">
+            <span className="px-3 py-1 rounded-full bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)] text-xs font-bold flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{content.modalBadge}</span>
             </span>
 
-            {/* In-Modal Quick Language Pill Switcher */}
-            <div className="hidden sm:flex items-center gap-1 bg-gray-100 p-1 rounded-xl text-xs font-bold text-gray-700">
-              <button
-                onClick={() => onLanguageChange('mr')}
-                className={`px-2 py-0.5 rounded-lg transition-colors cursor-pointer ${selectedLang === 'mr' ? 'bg-[#B95679] text-white shadow-xs' : 'hover:bg-gray-200'}`}
-              >
-                मराठी
-              </button>
-              <button
-                onClick={() => onLanguageChange('hi')}
-                className={`px-2 py-0.5 rounded-lg transition-colors cursor-pointer ${selectedLang === 'hi' ? 'bg-[#B95679] text-white shadow-xs' : 'hover:bg-gray-200'}`}
-              >
-                हिन्दी
-              </button>
-              <button
-                onClick={() => onLanguageChange('en')}
-                className={`px-2 py-0.5 rounded-lg transition-colors cursor-pointer ${selectedLang === 'en' ? 'bg-[#B95679] text-white shadow-xs' : 'hover:bg-gray-200'}`}
-              >
-                EN
-              </button>
+            <div className="hidden sm:flex items-center gap-1 bg-[var(--m3-surface-container)] p-1 rounded-full text-xs font-bold">
+              {([
+                { id: 'mr', label: 'मराठी' },
+                { id: 'hi', label: 'हिन्दी' },
+                { id: 'en', label: 'EN' },
+              ] as const).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => onLanguageChange(item.id)}
+                  className={`px-2.5 py-0.5 rounded-full transition-colors ${
+                    selectedLang === item.id
+                      ? 'bg-[var(--m3-primary)] text-[var(--m3-on-primary)]'
+                      : 'text-[var(--m3-on-surface-muted)]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Right: Close / Skip Button */}
           <button
             onClick={handleClose}
-            className="p-1.5 sm:p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer active:scale-95"
+            className="p-2 rounded-xl text-[var(--m3-on-surface-muted)] hover:bg-[var(--m3-surface-container)]"
             aria-label="Close Guide"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Main Modal Body */}
-        <div className="px-5 sm:px-8 py-5 sm:py-6 overflow-y-auto space-y-5">
-          {/* Step Pill & Icon Header */}
+        <div className="px-5 sm:px-8 py-6 overflow-y-auto space-y-5">
           <div className="flex items-center justify-between">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-xs font-extrabold uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-[var(--m3-surface-container)] text-xs font-extrabold uppercase tracking-wider">
               {content.stepIndicator}
-            </div>
-
-            {/* Step Category Badge */}
-            <span className="text-xs font-bold text-[#B95679]">
-              {activeStepData.badge}
             </span>
+            <span className="text-xs font-bold text-[var(--m3-primary)]">{activeStepData.badge}</span>
           </div>
 
-          {/* Feature Card Box */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FFF8F8] to-[#FFF0F3] border border-[#B95679]/20 shadow-xs relative overflow-hidden">
+          <div className="p-5 sm:p-6 rounded-3xl bg-[var(--m3-surface)] border border-[var(--m3-outline)] space-y-4">
             <div className="flex items-start gap-4">
-              <div className={`p-3.5 rounded-2xl bg-gradient-to-br ${activeStepData.accentColor} text-white shadow-md shrink-0`}>
-                <StepIcon className="w-7 h-7 sm:w-8 sm:h-8" />
+              <div
+                className={`p-3.5 rounded-2xl bg-gradient-to-br ${activeStepData.accentColor} text-white shadow-md shrink-0`}
+              >
+                <StepIcon className="w-7 h-7" />
               </div>
-
-              <div className="space-y-1 flex-1">
-                <h3 id="guide-title" className="text-lg sm:text-2xl font-extrabold font-display text-[#201A1B] leading-tight">
+              <div>
+                <h3 id="guide-title" className="text-xl sm:text-2xl font-extrabold font-display">
                   {activeStepData.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#B95679] font-bold">
+                <p className="text-xs sm:text-sm font-bold text-[var(--m3-primary)] mt-0.5">
                   {activeStepData.subtitle}
                 </p>
               </div>
             </div>
 
-            <p className="mt-4 text-xs sm:text-sm text-gray-700 leading-relaxed font-sans">
+            <p className="text-xs sm:text-sm text-[var(--m3-on-surface-muted)] leading-relaxed">
               {activeStepData.description}
             </p>
 
-            {/* Bullet Highlights */}
-            <div className="mt-4 pt-3 border-t border-[#B95679]/15 space-y-2">
+            <div className="pt-3 border-t border-[var(--m3-outline)] space-y-2">
               {activeStepData.highlights.map((item, idx) => (
-                <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#201A1B]">
-                  <CheckCircle2 className="w-4 h-4 text-[#B95679] shrink-0" />
+                <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--m3-primary)] shrink-0" />
                   <span>{item}</span>
                 </div>
               ))}
             </div>
 
-            {/* Quick Action Button for this step */}
-            <div className="mt-4 pt-3 flex items-center justify-end">
+            <div className="flex justify-end pt-1">
               <button
                 onClick={() => handleNavigateToSection(activeStepData.targetSection)}
-                className="text-xs font-bold text-[#B95679] hover:text-[#9E4566] hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-xs font-bold text-[var(--m3-primary)] hover:underline flex items-center gap-1"
               >
                 <span>{activeStepData.actionText}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -421,42 +399,38 @@ export const GuideModal: React.FC<GuideModalProps> = ({
             </div>
           </div>
 
-          {/* 4 Step Dots Indicator */}
-          <div className="flex items-center justify-center gap-2 pt-1">
+          <div className="flex items-center justify-center gap-2">
             {[0, 1, 2, 3].map((idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrentStep(idx)}
                 aria-label={`Go to step ${idx + 1}`}
-                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  currentStep === idx 
-                    ? 'w-8 bg-[#B95679]' 
-                    : 'w-2.5 bg-gray-200 hover:bg-gray-300'
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  currentStep === idx
+                    ? 'w-8 bg-[var(--m3-primary)]'
+                    : 'w-2.5 bg-[var(--m3-surface-container)]'
                 }`}
               />
             ))}
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="px-5 sm:px-8 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          {/* Checkbox: Don't show again */}
-          <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+        <div className="px-5 sm:px-8 py-4 bg-[var(--m3-surface-container)] border-t border-[var(--m3-outline)] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-xs text-[var(--m3-on-surface-muted)] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={dontShowAgain}
               onChange={(e) => setDontShowAgain(e.target.checked)}
-              className="w-4 h-4 text-[#B95679] rounded-md border-gray-300 focus:ring-[#B95679] cursor-pointer"
+              className="w-4 h-4 accent-[#B83B68] rounded"
             />
             <span>{content.dontShowText}</span>
           </label>
 
-          {/* Navigation Buttons */}
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             {currentStep > 0 && (
               <button
-                onClick={() => setCurrentStep(prev => prev - 1)}
-                className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-gray-700 bg-white border border-gray-200 hover:bg-gray-100 transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                onClick={() => setCurrentStep((prev) => prev - 1)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--m3-surface-low)] border border-[var(--m3-outline)] flex items-center gap-1 m3-pressable"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>{content.prevBtn}</span>
@@ -465,8 +439,8 @@ export const GuideModal: React.FC<GuideModalProps> = ({
 
             {currentStep < 3 ? (
               <button
-                onClick={() => setCurrentStep(prev => prev + 1)}
-                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#B95679] hover:bg-[#9E4566] transition-all flex items-center gap-1.5 shadow-md shadow-[#B95679]/20 cursor-pointer active:scale-95"
+                onClick={() => setCurrentStep((prev) => prev + 1)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--m3-primary)] text-[var(--m3-on-primary)] flex items-center gap-1 m3-pressable"
               >
                 <span>{content.nextBtn}</span>
                 <ChevronRight className="w-4 h-4" />
@@ -474,9 +448,9 @@ export const GuideModal: React.FC<GuideModalProps> = ({
             ) : (
               <button
                 onClick={handleClose}
-                className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#B95679] to-[#9E4566] hover:from-[#9E4566] hover:to-[#843652] transition-all flex items-center gap-2 shadow-lg shadow-[#B95679]/30 cursor-pointer active:scale-95"
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[var(--m3-primary)] text-[var(--m3-on-primary)] flex items-center gap-1.5 m3-pressable"
               >
-                <Heart className="w-4 h-4 fill-white" />
+                <Heart className="w-4 h-4 fill-current" />
                 <span>{content.finishBtn}</span>
               </button>
             )}
